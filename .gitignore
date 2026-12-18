@@ -1,0 +1,75 @@
+# macOS
+.DS_Store
+.AppleDouble
+.LSOverride
+
+# Windows
+Thumbs.db
+ehthumbs.db
+Desktop.ini
+
+# Editor and IDE metadata
+.directory
+.vscode/
+*.code-workspace
+*.sln.docstates
+*.suo
+*.user
+
+# Temporary files
+*~
+*.bak
+*.swp
+*.swo
+*.tmp
+
+# Logs
+*.log
+
+# ESP-IDF build and generated configuration
+/build/
+/build-*/
+/sdkconfig
+/sdkconfig.old
+/sdkconfig.bak
+/sdkconfig.local
+flasher_args.json
+*.bin
+*.elf
+*.map
+*.o
+*.a
+*.out
+*.exe
+
+# ESP-IDF component manager cache and locally installed tools
+/managed_components/
+components/.idf/
+.espressif/
+
+# CMake generated files
+CMakeCache.txt
+CMakeFiles/
+CTestTestfile.cmake
+cmake_install.cmake
+compile_commands.json
+install_manifest.txt
+
+# Python generated files and environments
+*.py[cod]
+__pycache__/
+*.egg-info/
+.mypy_cache/
+.pytest_cache/
+.ruff_cache/
+.venv/
+venv/
+
+# C/C++ language server caches
+.ccls-cache/
+.clangd/
+
+# Local environment and secrets
+.env
+.env.*
+!.env.example

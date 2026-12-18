@@ -1,0 +1,8 @@
+menu "Hexapod Wi-Fi"
+    config HEXAPOD_AP_PASSWORD
+        string "SoftAP password (8-63 bytes)"
+        default ""
+        help
+            Set the robot's WPA2 passphrase in the local sdkconfig.
+            An empty or invalid passphrase keeps Wi-Fi and motion disabled.
+endmenu

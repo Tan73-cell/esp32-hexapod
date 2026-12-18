@@ -1,0 +1,191 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#0b1016">
+<title>HEXAPOD · 六足遥控</title>
+<style>
+*{box-sizing:border-box}
+:root{color-scheme:dark;--a:#6ef0cf;--b:#85b4ff;--sub:#99acbe;--line:#2a3645;--panel:#141e29}
+body{margin:0;min-height:100svh;background:radial-gradient(ellipse at 50% 0,#142432,transparent 65%),#0b1016;color:#f3f7fc;font:15px/1.5 system-ui,"Microsoft YaHei",sans-serif;user-select:none;-webkit-user-select:none;-webkit-tap-highlight-color:transparent;overscroll-behavior:none}
+main{width:min(100%,590px);margin:auto;padding:clamp(12px,4vw,24px);padding-bottom:max(12px,env(safe-area-inset-bottom));display:grid;gap:clamp(12px,2.2vh,22px)}
+header,.row,.actions,.readout,.pads{display:flex;align-items:center;justify-content:space-between;gap:12px}
+header strong{letter-spacing:2.2px;font-size:19px}header strong span{color:var(--a)}
+small,.note{font-size:12px;color:var(--sub)}#net{border:1px solid var(--line);border-radius:30px;padding:5px 12px;font-size:12px;color:#ffc389}
+#net.live{color:var(--a)}#net:before{content:"";display:inline-block;background:currentColor;border-radius:50%;width:7px;height:7px;margin-right:7px}
+.readout,.speed,.pads{border:1px solid var(--line);border-radius:20px;background:linear-gradient(135deg,#182532,#111923);padding:16px}
+.readout{position:relative;overflow:hidden;justify-content:flex-start}
+.readout svg{width:25%;max-width:104px;flex:none;color:var(--a);filter:drop-shadow(0 0 11px #6ef0cf30)}
+.readout div{flex:1}h1{font-size:22px;margin:2px 0 4px}p{margin:0}
+.label{font:600 11px ui-monospace,monospace;letter-spacing:1.5px;color:var(--sub)}
+button{cursor:pointer;border:none;border-radius:14px;padding:14px 6px;font:inherit;font-weight:700;color:inherit;touch-action:manipulation;background:#29394b}
+button:active{filter:brightness(.8)}button:disabled{opacity:.4;cursor:default}
+#arm{background:var(--a);color:#082821;width:100%;min-height:50px}
+.pads{align-items:stretch;padding:18px 10px;gap:8px;text-align:center}
+.axis{flex:1;min-width:0;--color:var(--a)}
+.axis+ .axis{--color:var(--b)}
+.axis b{font-size:14px;letter-spacing:2px}
+.axis output{display:block;color:var(--color);font:600 13px monospace;margin-top:12px}
+.pad{margin:13px auto 0;width:min(100%,220px);aspect-ratio:1;border:1px solid #385064;border-radius:50%;position:relative;touch-action:none;cursor:grab;color:var(--color);background:radial-gradient(circle,#243543 0,#0d1722 68%,#253344 69%,#111a26 71%);box-shadow:0 4px 10px #0003,inset 0 0 20px #070c12}
+.pad svg{position:absolute;inset:0;width:100%;height:100%;pointer-events:none}
+.knob{position:absolute;left:33%;top:33%;width:34%;height:34%;display:grid;place-items:center;border-radius:50%;border:1px solid currentColor;box-shadow:0 6px 16px #0009,inset 0 1px 3px #fff3;background:linear-gradient(#334754,#182632);pointer-events:none}
+.knob:before{content:"";width:23%;height:23%;border-radius:50%;background:currentColor;box-shadow:0 0 14px currentColor}
+.pad.active{border-color:currentColor}.pads[aria-disabled=true] .pad{opacity:.48;cursor:default}
+.speed{padding:13px 18px}.speed output{font:700 20px monospace;color:var(--a)}
+input{width:100%;display:block;accent-color:var(--a);margin:4px 0;height:30px;touch-action:none}
+.actions button{flex:1;min-height:54px;font-size:17px}
+#kill{background:#ff696e;color:#2b0a11}footer{text-align:center;display:grid;gap:8px}
+.warn{color:#ffb28b}
+@media(max-height:770px){main{gap:9px;padding-block:10px}.pads,.readout,.speed{padding:9px 12px}.pad{margin-top:6px;width:min(100%,25vh)}.axis output{margin-top:5px}.readout svg{width:19%}h1{font-size:19px}}
+@media(orientation:landscape) and (max-height:590px){
+main{max-width:950px;width:100%;grid-template-columns:1fr 1.5fr;gap:8px 16px;padding:10px 4vw}
+header{grid-column:1/-1}.pads{grid-row:2/6;grid-column:2;align-items:center}
+.readout,.speed,#arm,footer{grid-column:1}.pad{width:min(100%,48vh)}.readout svg,.speed small,.label{display:none}
+.actions button,#arm{font-size:14px;min-height:38px;padding:7px}.speed,.readout{padding:6px 12px}
+h1{margin:0;font-size:17px}input{margin:0;height:22px}.note{font-size:11px}footer{gap:3px}}
+</style>
+</head>
+<body>
+<main>
+<header><strong>HEXA<span>POD</span></strong><span id="net">连接中</span></header>
+<section class="readout">
+<svg viewBox="0 0 108 104" fill="none" stroke="currentColor" stroke-width="3" stroke-linejoin="round" aria-hidden="true">
+<g id="legs"><path d="M42 35 25 21 10 25 M38 52 18 52 6 62 M42 69 25 83 10 79"/><g fill="currentColor"><circle cx="10" cy="25" r="3"/><circle cx="6" cy="62" r="3"/><circle cx="10" cy="79" r="3"/></g></g>
+<use href="#legs" transform="translate(108 0) scale(-1 1)"/>
+<path fill="#1e4246" d="M54 17 72 34 72 70 54 87 36 70 36 34Z"/>
+<path d="m46 46 8-9 8 9m-16 14h16m-16 7h16" stroke-width="2"/>
+</svg>
+<div><div class="label">六足机器人　/　TRIPOD</div><h1 id="mode" aria-live="polite">等待连接</h1><p id="hint" class="note">请连接 HexapodRobot 热点</p></div>
+</section>
+<button id="arm" hidden>启用舵机并站立</button>
+<section class="pads" aria-disabled="true">
+<div class="axis"><b>移动</b>
+<div class="pad" id="move" aria-label="按住拖动，全向移动">
+<svg viewBox="0 0 160 160" fill="none" stroke="currentColor" stroke-width="2"><circle cx="80" cy="80" r="53" stroke-dasharray="1 6" opacity=".5"/><path d="M73 21l7-7 7 7M73 139l7 7 7-7M21 73l-7 7 7 7M139 73l7 7-7 7"/></svg>
+<div class="knob"></div></div><output id="xy">X 0　Y 0</output></div>
+<div class="axis"><b>转向</b>
+<div class="pad" id="turn" aria-label="左右拖动，调整转向">
+<svg viewBox="0 0 160 160" fill="none" stroke="currentColor" stroke-width="2"><path d="M22 80H138" stroke-dasharray="3 5" opacity=".5"/><path d="M37 48Q80 1 123 48m-13-1 13 1-1-13M38 35l-1 13 13-1M21 73l-7 7 7 7M139 73l7 7-7 7"/></svg>
+<div class="knob"></div></div><output id="yaw">居中</output></div>
+</section>
+<section class="speed"><div class="row"><label for="speed">行走速度</label><output id="value">35%</output></div>
+<input id="speed" type="range" min="10" max="100" value="35">
+<div class="row"><small>慢速</small><small>快速</small></div></section>
+<footer><div class="actions"><button id="stop" disabled>■　停止</button><button id="kill" disabled>急停关输出</button></div>
+<p class="note">急停可能使机身下落，需重启后重新启用</p></footer>
+</main>
+<script>
+'use strict';
+const $=id=>document.getElementById(id), pads=document.querySelector('.pads');
+const modes={
+ locked:['等待启用','先架空机身、检查连杆。启用后将分组回中并站立'],
+ arming:['正在站立','保持页面在前台，停止将中断启用并锁定'],
+ ready:['已就绪','按住摇杆移动，松开回站。可双指同时操作'],
+ walking:['行走中','左手移动，右手转向。松开两个摇杆停止'],
+ stopping:['正在收步','正在平滑回到站姿'],
+ halted:['已急停','请检查机身和连杆，重启后再启用'],
+ fault:['故障锁定','请检查供电、接线和关节限位']
+};
+let ws, state, last=0, arming=false, lastSent=0, x=0, y=0, yaw=0;
+const sticks=[$('move'),$('turn')];
+function connected(){return ws?.readyState===1 && state && performance.now()-last<330}
+function canDrive(){return connected() && !state.busy && ['ready','walking','stopping'].includes(state.mode)}
+function send(msg){
+ if(ws?.readyState!==1)return;
+ if(ws.bufferedAmount && msg!=='S' && msg!=='X')return;
+ ws.send(msg);lastSent=performance.now();
+}
+function redraw(){
+ $('xy').textContent='X '+(-y)+'　Y '+x;
+ $('yaw').textContent=yaw?(yaw>0?'左转 ':'右转 ')+Math.abs(yaw)+'%':'居中';
+}
+function center(p){
+ p.pid=null;p.classList.remove('active');p.lastElementChild.style.transform='';
+ if(p===$('move'))x=y=0;else yaw=0;
+ redraw();
+}
+function reset(){arming=false;sticks.forEach(center)}
+function stop(){reset();send('S')}
+function render(){
+ const ok=connected(), mode=ok?state.mode:'';
+ $('net').textContent=ok?'已连接':'连接中';
+ $('net').classList.toggle('live',!!ok);
+ $('arm').hidden=mode!=='locked'||arming;
+ $('kill').disabled=ws?.readyState!==1;
+ $('stop').disabled=$('kill').disabled||!!state?.busy;
+ pads.setAttribute('aria-disabled',String(!canDrive()));
+ $('mode').textContent=ok&&state.busy?'其他设备控制中':modes[mode]?.[0]||'等待连接';
+ let hint=ok&&state.busy?'当前只读，必要时可急停':modes[mode]?.[1]||'请连接 HexapodRobot 热点';
+ if(mode==='fault'||mode==='halted'){
+   hint=(state.board?'PCA 0x'+state.board.toString(16)+' · ':'')+
+     (state.error?'错误 '+state.error+' · ':'')+(state.off?'PWM 已关闭。':'未确认输出关闭，请断开舵机电源。')+hint;
+ }
+ $('hint').textContent=hint;
+ $('hint').classList.toggle('warn',mode==='fault'||mode==='halted');
+}
+function update(){
+ if(!connected()||document.hidden)return;
+ const stamp=state.epoch+' '+state.tick;
+ if(arming)send('A '+stamp);
+ else if(canDrive()&&(x||y||yaw))send('D '+stamp+' '+[x,y,yaw,$('speed').value].join(' '));
+ else send('?');
+}
+function connect(){
+ if(document.hidden||!location.host)return;
+ ws=new WebSocket('ws://'+location.host+'/ws');
+ ws.onopen=()=>{last=performance.now();send('?');render()};
+ ws.onmessage=e=>{
+   const next=JSON.parse(e.data);
+   if(state?.epoch!==next.epoch||next.busy||['fault','halted'].includes(next.mode))reset();
+   state=next;last=performance.now();render();
+ };
+ ws.onclose=()=>{reset();state=null;render();setTimeout(()=>{if(ws.readyState===3)connect()},800)};
+}
+setInterval(()=>{
+ if(document.hidden||ws?.readyState!==1)return;
+ if((state&&!connected())||(!state&&performance.now()-last>1500)){stop();state=null;render();ws.close();return}
+ if(performance.now()-lastSent>=75)update();
+},40);
+$('arm').onclick=()=>{if(connected()&&state.mode==='locked'){arming=true;render();update()}};
+$('speed').oninput=()=>{$('value').textContent=$('speed').value+'%'};
+$('stop').onclick=stop;
+$('kill').onclick=()=>{reset();send('X')};
+for(const p of sticks){
+ function drag(e){
+   if(e.pointerId!==p.pid||!canDrive())return;
+   const b=p.getBoundingClientRect(),r=b.width*.33;
+   let dx=(e.clientX-b.left-b.width/2)/r,dy=p===sticks[0]?(e.clientY-b.top-b.height/2)/r:0;
+   const length=Math.hypot(dx,dy),scale=length<.12?0:Math.min(1,(length-.12)/.88)/length;
+   dx*=scale;dy*=scale;
+   p.lastElementChild.style.transform='translate('+dx*r+'px,'+dy*r+'px)';
+   if(p===sticks[0]){x=Math.round(-100*dy);y=Math.round(-100*dx)}else yaw=Math.round(-100*dx);
+   redraw();
+ }
+ p.onpointerdown=e=>{
+   if(!canDrive()||p.pid!=null||e.button!==0)return;
+   e.preventDefault();p.setPointerCapture(e.pointerId);p.pid=e.pointerId;
+   p.classList.add('active');drag(e);update();
+ };
+ p.onpointermove=e=>{
+   if(p.pid!==e.pointerId)return;
+   const wasMoving=x||y||yaw;drag(e);
+   if(wasMoving&&!(x||y||yaw))send('S');
+   else if(performance.now()-lastSent>35)update();
+ };
+ p.onpointerup=p.onpointercancel=p.onlostpointercapture=e=>{
+   if(p.pid!==e.pointerId)return;
+   center(p);if(x||y||yaw)update();else send('S');
+ };
+ p.oncontextmenu=e=>e.preventDefault();
+}
+window.addEventListener('blur',stop);
+window.addEventListener('pagehide',stop);
+document.addEventListener('visibilitychange',()=>{
+ if(document.hidden){stop();ws?.close()}
+ else if(!ws||ws.readyState===3)connect();
+});
+connect();
+</script>
+</body>
+</html>
